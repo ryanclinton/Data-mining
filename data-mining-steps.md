@@ -6,9 +6,10 @@
 2. [Step 2: Data Collection](#step-2-data-collection)
 3. [Step 3: Data Understanding and Exploration (EDA)](#step-3-data-understanding-and-exploration-eda)
 4. [Step 4: Data Preprocessing](#step-4-data-preprocessing)
-5. [Step 5: Model Building (Pattern Discovery)](#step-5-model-building-pattern-discovery)
-6. [Step 6: Evaluation and Interpretation](#step-6-evaluation-and-interpretation)
-7. [Step 7: Deployment (Optional)](#step-7-deployment-optional)
+5. [Step 5: Data Splitting](#step-5-data-splitting)
+6. [Step 6: Model Training](#step-6-model-training)
+7. [Step 7: Evaluation and Interpretation](#step-7-evaluation-and-interpretation)
+8. [Step 8: Deployment (Optional)](#step-8-deployment-optional)
 
 This document outlines a step-by-step instruction for performing a basic data mining process using Python.
 
@@ -140,18 +141,14 @@ df_processed = preprocessor.fit_transform(df) # If processing the entire DataFra
 print("\nShape of processed data:", df_processed.shape)
 ```
 
-## Step 5: Model Building (Pattern Discovery)
-
-Apply various data mining techniques (e.g., classification, clustering, regression) to find patterns and build models.
-
-**Python Libraries:** `sklearn` (for various models like `LogisticRegression`, `KMeans`, `DecisionTreeClassifier`), `scipy`
-
-### Splitting Data into Training and Validation Sets
+## Step 5: Data Splitting
 
 Before building models, it's crucial to split your data into training and validation (or test) sets. This allows you to:
 - Train the model on one portion of the data
 - Evaluate its performance on unseen data
 - Prevent overfitting and ensure model generalizability
+
+**Python Libraries:** `sklearn.model_selection`
 
 **Common Split Ratios:**
 - 70/30 (70% training, 30% validation)
@@ -197,33 +194,144 @@ print(f"Validation set size: {len(X_val)} ({len(X_val)/len(X)*100:.1f}%)")
 print(f"Test set size: {len(X_test)} ({len(X_test)/len(X)*100:.1f}%)")
 ```
 
+## Step 6: Model Training
+
+After splitting the data, train your model using the training set. Model training is the process where the algorithm learns patterns from the training data to make predictions or discover insights.
+
+**Python Libraries:** `sklearn` (for various models like `LogisticRegression`, `KMeans`, `DecisionTreeClassifier`, `RandomForestClassifier`), `scipy`
+
+**Key Concepts:**
+- **Fitting**: The process of training a model on the training data
+- **Parameters**: Internal model values learned from the training data
+- **Hyperparameters**: Configuration settings chosen before training (e.g., number of clusters, learning rate)
+- **Training on training set only**: Never use validation/test data during training to avoid data leakage
+
+#### Training Supervised Learning Models
+
+For supervised learning (classification, regression), train the model on features (X_train) and labels (y_train).
+
+**Example (Classification with Decision Tree):**
+
+```python
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import StandardScaler
+
+# Scale features (important for many algorithms)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)  # Use same scaler, only transform
+
+# Initialize the model with hyperparameters
+model = DecisionTreeClassifier(
+    max_depth=5,           # Maximum tree depth
+    min_samples_split=10,  # Minimum samples to split a node
+    random_state=42        # For reproducibility
+)
+
+# Train the model on training data
+model.fit(X_train_scaled, y_train)
+print("Model training completed!")
+
+# Make predictions on test set
+y_pred = model.predict(X_test_scaled)
+```
+
+**Example (Regression with Linear Regression):**
+
+```python
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+# Initialize and train the model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Make predictions
+y_pred = model.predict(X_test)
+
+# Evaluate
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+print(f"Mean Squared Error: {mse:.4f}")
+print(f"R² Score: {r2:.4f}")
+```
+
+#### Training Unsupervised Learning Models
+
+For unsupervised learning (clustering, dimensionality reduction), train on features only (no labels).
+
 **Example (Clustering with K-Means):**
 
 ```python
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 
-# Assuming df_processed is ready and contains only numerical features after preprocessing
-# Scale the data before clustering
+# Scale the training data before clustering
 scaler = StandardScaler()
-df_scaled = scaler.fit_transform(df_processed)
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)  # Apply same scaling to test set
 
-# Apply K-Means clustering (e.g., with 3 clusters)
-kmeans = KMeans(n_clusters=3, random_state=42, n_init=10) # Added n_init explicitly
-clusters = kmeans.fit_predict(df_scaled)
+# Initialize K-Means with hyperparameters
+kmeans = KMeans(
+    n_clusters=3,      # Number of clusters
+    random_state=42,   # For reproducibility
+    n_init=10,         # Number of initializations
+    max_iter=300       # Maximum iterations
+)
 
-# Add cluster labels back to the original (or processed) DataFrame for analysis
-# For demonstration, let's assume df_processed can be converted back to a DataFrame for adding columns
-# In a real scenario, you might add it to the original DataFrame before dropping the target
-if isinstance(df_processed, pd.DataFrame):
-    df_processed['cluster'] = clusters
-    print("\nFirst 5 rows with cluster assignments:")
-    print(df_processed.head())
-else:
-    print("\nClustering applied. Resulting clusters can be analyzed.")
+# Train (fit) the model on training data
+kmeans.fit(X_train_scaled)
+print("K-Means training completed!")
+
+# Predict cluster assignments for both training and test sets
+train_clusters = kmeans.predict(X_train_scaled)
+test_clusters = kmeans.predict(X_test_scaled)
+
+print(f"\nTraining set cluster distribution: {np.bincount(train_clusters)}")
+print(f"Test set cluster distribution: {np.bincount(test_clusters)}")
+
+# Access cluster centers
+print(f"\nCluster centers shape: {kmeans.cluster_centers_.shape}")
 ```
 
-## Step 6: Evaluation and Interpretation
+**Important Training Considerations:**
+
+1. **Scaling**: Fit the scaler on training data only, then transform both training and test data
+2. **Random State**: Set for reproducibility in algorithms with random initialization
+3. **Hyperparameter Tuning**: Experiment with different hyperparameter values (covered in Step 6)
+4. **Overfitting Prevention**: Monitor training vs validation performance
+5. **Feature Preprocessing**: Apply all transformations (scaling, encoding) before training
+
+**Example (Complete Training Pipeline):**
+
+```python
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+
+# Create a pipeline that combines preprocessing and model training
+pipeline = Pipeline([
+    ('scaler', StandardScaler()),           # Step 1: Scale features
+    ('classifier', RandomForestClassifier(  # Step 2: Train classifier
+        n_estimators=100,
+        max_depth=10,
+        random_state=42
+    ))
+])
+
+# Train the entire pipeline
+pipeline.fit(X_train, y_train)
+
+# Make predictions (scaling is applied automatically)
+y_pred = pipeline.predict(X_test)
+train_score = pipeline.score(X_train, y_train)
+test_score = pipeline.score(X_test, y_test)
+
+print(f"Training accuracy: {train_score:.4f}")
+print(f"Test accuracy: {test_score:.4f}")
+```
+
+## Step 7: Evaluation and Interpretation
 
 Assess the performance of the models and interpret the results in the context of the initial problem.
 
@@ -238,7 +346,7 @@ Model validation ensures your model performs well on unseen data and helps detec
 
 #### 1. Holdout Validation
 
-The simplest approach using the train-test split described in Step 5.
+The simplest approach using the train-test split described in Step 5 and model training from Step 6.
 
 ```python
 from sklearn.linear_model import LogisticRegression
@@ -441,7 +549,7 @@ else:
     print("\nCannot calculate Silhouette Score: Not enough clusters or samples.")
 ```
 
-## Step 7: Deployment (Optional)
+## Step 8: Deployment (Optional)
 
 Integrate the chosen model into a production environment, if applicable, to make predictions or support decision-making.
 
