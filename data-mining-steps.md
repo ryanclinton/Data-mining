@@ -1,6 +1,8 @@
 # Basic Data Mining Process Using Python
 
-## Outline
+## This document outlines a step-by-step instruction for performing a basic data mining process using Python.
+
+## Table of Contents
 
 1. [Step 1: Define the Problem and Objectives](#step-1-define-the-problem-and-objectives)
 2. [Step 2: Data Collection](#step-2-data-collection)
@@ -11,8 +13,6 @@
 7. [Step 7: Evaluation and Interpretation](#step-7-evaluation-and-interpretation)
 8. [Step 8: Deployment (Optional)](#step-8-deployment-optional)
 
-This document outlines a step-by-step instruction for performing a basic data mining process using Python.
-
 ## Step 1: Define the Problem and Objectives
 
 Before diving into the data, clearly define what you want to achieve.
@@ -20,6 +20,15 @@ Before diving into the data, clearly define what you want to achieve.
 - What question are you trying to answer?
 - What insights are you hoping to gain?
 - What is the business context?
+
+**Example Questions:**
+
+- **Classification**: Can we predict whether a customer will churn based on their usage patterns?
+- **Regression**: What will be the sales revenue for the next quarter based on historical data?
+- **Clustering**: Can we segment customers into distinct groups based on purchasing behavior?
+- **Association**: What products are frequently bought together?
+- **Anomaly Detection**: Can we identify fraudulent transactions in credit card data?
+- **Time Series**: How will stock prices trend over the next month?
 
 ## Step 2: Data Collection
 
@@ -44,8 +53,6 @@ except Exception as e:
 ```
 
 ## Step 3: Data Understanding and Exploration (EDA)
-
-For a more in-depth guide, see [Exploratory Data Analysis (EDA)](./exploration.md).
 
 Explore the data to understand its structure, content, and quality. This involves statistical summaries and visualizations.
 
@@ -85,11 +92,14 @@ else:
     print("\n'your_numeric_column' not found in DataFrame for visualization.")
 ```
 
+For a more in-depth guide, see [Exploratory Data Analysis (EDA)](./exploration.md).
+
+
 ## Step 4: Data Preprocessing
 
 For a more in-depth guide, see [Data Preprocessing](./data-processing.md).
 
-Clean and transform the data to make it suitable for analysis. This is often the most time-consuming step.
+Clean and transform the data to make it suitable for analysis. This is often the most time-consuming step. It involves:
 
 - Handling missing values (imputation, deletion)
 - Handling outliers
@@ -140,6 +150,9 @@ df_processed = preprocessor.fit_transform(df) # If processing the entire DataFra
 
 print("\nShape of processed data:", df_processed.shape)
 ```
+
+For a more in-depth guide, see [Data Preprocessing](./data-processing.md).
+
 
 ## Step 5: Data Splitting
 

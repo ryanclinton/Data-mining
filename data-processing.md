@@ -209,10 +209,97 @@ Besides handling missing data, data preprocessing includes several other importa
 
 ### Encoding Categorical Variables
 
-Machine learning models require numerical input. Categorical data (text-based) must be converted into numbers.
+Machine learning models require numerical input and cannot work directly with categorical data (text-based like "red", "blue", "green" or "small", "medium", "large"). Categorical data must be converted into numbers.
 
-*   **One-Hot Encoding:** Creates a new binary column for each category in a categorical variable. This is suitable for nominal data where there is no inherent order.
-*   **Label Encoding:** Assigns a unique integer to each category. This is suitable for ordinal data where there is a clear order (e.g., "low", "medium", "high").
+#### One-Hot Encoding
+
+**One-hot encoding** converts categorical variables into a numerical format that algorithms can process by creating binary columns.
+
+**How it works:**
+- Each unique category becomes a new binary column (0 or 1)
+- For each row, only the column corresponding to its category gets a value of 1, all others get 0
+
+**Example:**
+
+Original data:
+| Color  |
+|--------|
+| Red    |
+| Blue   |
+| Green  |
+| Red    |
+
+After one-hot encoding:
+| Color_Red | Color_Blue | Color_Green |
+|-----------|-----------|-----------|
+| 1         | 0          | 0           |
+| 0         | 1          | 0           |
+| 0         | 0          | 1           |
+| 1         | 0          | 0           |
+
+**Why use one-hot encoding:**
+1. **Algorithm compatibility**: Enables categorical data to work with algorithms that require numerical input
+2. **No ordinal relationship**: Unlike label encoding (Red=0, Blue=1, Green=2), one-hot encoding doesn't imply any ordering or magnitude between categories
+3. **Equal treatment**: Each category is treated independently without artificial numerical relationships
+
+**When to use:**
+- For categorical variables with no inherent order (nominal data)
+- When the number of unique categories is relatively small (to avoid the "curse of dimensionality")
+
+**When NOT to use (and what to use instead):**
+- **Ordinal data with natural ordering**: Use **Label Encoding** instead
+  - Example: "low" (0), "medium" (1), "high" (2) preserves the meaningful order
+- **High-cardinality categorical variables**: Use **Target Encoding** or **Feature Hashing**
+  - Example: When a column has 100+ unique categories, one-hot encoding creates too many columns
+  - Target encoding replaces categories with their mean target value
+- **Very high-cardinality categories in neural networks**: Use **Embeddings**
+  - Example: Customer IDs, product IDs with thousands of unique values
+  - Embeddings learn dense representations that capture relationships
+
+**Code Example (One-Hot Encoding):**
+
+```python
+import pandas as pd
+from sklearn.preprocessing import OneHotEncoder
+
+# Sample data
+data = {'Color': ['Red', 'Blue', 'Green', 'Red', 'Blue']}
+df = pd.DataFrame(data)
+
+# Method 1: Using pandas get_dummies
+df_encoded = pd.get_dummies(df, columns=['Color'], prefix='Color')
+print("One-Hot Encoded DataFrame (pandas):")
+print(df_encoded)
+
+# Method 2: Using sklearn OneHotEncoder
+encoder = OneHotEncoder(sparse_output=False)
+encoded_array = encoder.fit_transform(df[['Color']])
+encoded_df = pd.DataFrame(encoded_array, columns=encoder.get_feature_names_out(['Color']))
+print("\nOne-Hot Encoded DataFrame (sklearn):")
+print(encoded_df)
+```
+
+#### Label Encoding
+
+**Label Encoding** assigns a unique integer to each category. This is suitable for ordinal data where there is a clear order (e.g., "low", "medium", "high").
+
+**Code Example (Label Encoding):**
+
+```python
+from sklearn.preprocessing import LabelEncoder
+
+# Sample ordinal data
+data = {'Size': ['Small', 'Medium', 'Large', 'Small', 'Large']}
+df = pd.DataFrame(data)
+
+# Apply label encoding
+label_encoder = LabelEncoder()
+df['Size_Encoded'] = label_encoder.fit_transform(df['Size'])
+
+print("Label Encoded DataFrame:")
+print(df)
+print("\nMapping:", dict(zip(label_encoder.classes_, label_encoder.transform(label_encoder.classes_))))
+```
 
 ### Feature Engineering
 
