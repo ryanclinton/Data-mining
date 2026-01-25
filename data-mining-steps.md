@@ -21,7 +21,7 @@ Before diving into the data, clearly define what you want to achieve.
 - What insights are you hoping to gain?
 - What is the business context?
 
-**Example Questions:**
+Example Questions:
 
 - **Classification**: Can we predict whether a customer will churn based on their usage patterns?
 - **Regression**: What will be the sales revenue for the next quarter based on historical data?

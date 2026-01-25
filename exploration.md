@@ -27,11 +27,11 @@ Performing a thorough EDA is a foundational step in any data mining project. Ski
 
 The primary goal of EDA is to develop a deep understanding of your data. This can be broken down into several key objectives:
 
-1.  **Maximize Insight into a Dataset:** The main goal is to explore the data in a way that uncovers underlying structure and extracts important variables.
-2.  **Uncover Structure:** To understand the relationships between variables, such as patterns and correlations. This helps in formulating hypotheses for further testing.
-3.  **Detect Outliers and Anomalies:** Identify data points that deviate significantly from other observations. These could be errors or genuine, interesting phenomena.
-4.  **Extract Important Variables:** Determine which features in your dataset are most relevant to the problem you are trying to solve. This can inform feature selection.
-5.  **Test Hypotheses (Informally):** While not formal hypothesis testing, EDA can help you generate questions and informally test assumptions about the data, which can then be formally tested later.
+*  **Maximize Insight into a Dataset:** The main goal is to explore the data in a way that uncovers underlying structure and extracts important variables.
+*  **Uncover Structure:** To understand the relationships between variables, such as patterns and correlations. This helps in formulating hypotheses for further testing.
+*  **Detect Outliers and Anomalies:** Identify data points that deviate significantly from other observations. These could be errors or genuine, interesting phenomena.
+*  **Extract Important Variables:** Determine which features in your dataset are most relevant to the problem you are trying to solve. This can inform feature selection.
+*  **Test Hypotheses (Informally):** While not formal hypothesis testing, EDA can help you generate questions and informally test assumptions about the data, which can then be formally tested later.
 
 ## Common EDA Techniques
 
@@ -63,12 +63,18 @@ Visualizations are powerful tools for uncovering patterns, trends, and relations
     *   **Pair Plots:** A grid of scatter plots for multiple variables, useful for observing relationships across many features at once.
     *   **3D Scatter Plots:** To visualize the relationship between three numerical variables.
 
-### 3. Handling Missing Values
+### 3. Detecting Missing Values
 
-EDA is crucial for identifying how many missing values exist and where. This informs the strategy for handling them, which could include:
-*   **Deletion:** Removing rows or columns with missing values (if the loss of data is acceptable).
-*   **Imputation:** Filling in missing values with a calculated value (e.g., mean, median, mode).
-*   **Advanced Imputation:** Using models like K-Nearest Neighbors to predict the missing values.
+EDA is crucial for identifying how many missing values exist and where. This allows you to evaluate the extent of the problem before deciding how to fix it in the processing stage.
+
+**Questions to ask during EDA:**
+*   Is the missing data random or does it follow a pattern? (e.g., Is income always missing for unemployed people?)
+*   What percentage of the data is missing? (A few rows vs. 50% of a column).
+
+**Potential Strategies (to be applied in Data Preprocessing):**
+*   **Deletion:** Removing rows/columns (if data is plentiful).
+*   **Imputation:** Filling in values (using mean, median, or mode).
+*   **Advanced Imputation:** Using models like K-Nearest Neighbors (KNN) to predict missing values based on similar data points.
 
 ## Tools for EDA in Python
 
